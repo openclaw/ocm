@@ -531,6 +531,122 @@ interpose[] __attribute__((section("__DATA,__interpose"))) = {
     eprintln!("native shared admission handoff rejected without peer mutation");
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn terminal_job_publication_follows_admission_release() {
+    use std::process::Command;
+
+    let root = TestDir::new("upgrade-job-terminal-admission");
+    let mut env = setup(&root);
+    fs::write(root.child("release"), "").unwrap();
+    // Pause the real worker immediately before its admission unlock. This only
+    // controls scheduling; the CLI still uses native locks, records, and workers.
+    // cc is already required by Cargo's bundled SQLite dependency.
+    let source = root.child("pause-unlock.c");
+    let library = root.child("pause-unlock.so");
+    fs::write(
+        &source,
+        r#"
+#define _GNU_SOURCE
+#include <sys/file.h>
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+int flock(int fd, int operation) {
+    int (*real_flock)(int, int) = dlsym(RTLD_NEXT, "flock");
+    char path[4096], link[64], args[4096], released[4096];
+    const char *marker = getenv("OCM_TEST_TERMINAL_UNLOCK");
+    int paused = 0;
+    if (marker && operation == LOCK_UN) {
+        snprintf(link, sizeof(link), "/proc/self/fd/%d", fd);
+        ssize_t length = readlink(link, path, sizeof(path) - 1);
+        int input = open("/proc/self/cmdline", O_RDONLY);
+        ssize_t count = input < 0 ? -1 : read(input, args, sizeof(args) - 1);
+        if (input >= 0) close(input);
+        if (length > 0 && count > 0) {
+            path[length] = 0;
+            args[count] = 0;
+            const char *leaf = strrchr(path, '/');
+            const char *action = memchr(args, 0, count);
+            if (leaf && strcmp(leaf + 1, "admission.lock") == 0 &&
+                action && action + 1 < args + count &&
+                strcmp(action + 1, "__daemon") == 0) {
+                int output = open(marker, O_CREAT | O_EXCL | O_WRONLY, 0600);
+                if (output >= 0) {
+                    close(output);
+                    paused = 1;
+                    snprintf(released, sizeof(released), "%s.release", marker);
+                    for (int i = 0; i < 300 && access(released, F_OK) != 0; ++i)
+                        usleep(50000);
+                }
+            }
+        }
+    }
+    int result = real_flock(fd, operation);
+    if (paused && result == 0) {
+        snprintf(released, sizeof(released), "%s.unlocked", marker);
+        int output = open(released, O_CREAT | O_WRONLY, 0600);
+        if (output >= 0) close(output);
+    }
+    return result;
+}
+"#,
+    )
+    .unwrap();
+    let built = Command::new("cc")
+        .args(["-shared", "-fPIC"])
+        .arg(&source)
+        .args(["-ldl", "-o"])
+        .arg(&library)
+        .output()
+        .unwrap();
+    assert!(built.status.success(), "{}", stderr(&built));
+    env.insert("LD_PRELOAD".into(), path_string(&library));
+    for (target, expected) in [("new", "succeeded"), ("missing", "failed")] {
+        let marker = root.child(format!("paused-{target}"));
+        env.insert("OCM_TEST_TERMINAL_UNLOCK".into(), path_string(&marker));
+        let accepted = command(
+            &root,
+            &env,
+            &["upgrade", "job", "start", "demo", "--runtime", target],
+        );
+        wait_for(&marker);
+        let status = run_ocm(root.path(), &env, &["upgrade", "job", "status", "demo"]);
+        let duplicate = run_ocm(
+            root.path(),
+            &env,
+            &["upgrade", "job", "start", "demo", "--runtime", "new"],
+        );
+        // Settle the worker before asserting, including on the broken base.
+        fs::write(marker.with_extension("release"), "").unwrap();
+        wait_for(&marker.with_extension("unlocked"));
+        let result = wait_for_result(&root, &env, accepted["id"].as_str().unwrap());
+        assert!(status.status.success(), "{}", stderr(&status));
+        let status: Value = serde_json::from_str(&stdout(&status)).unwrap();
+        assert_eq!(
+            status["state"], "running",
+            "terminal result preceded unlock"
+        );
+        assert!(!duplicate.status.success());
+        assert!(stderr(&duplicate).contains("upgrade job is active"));
+        assert_eq!(result["state"], expected, "{result}");
+    }
+    env.remove("LD_PRELOAD");
+    env.remove("OCM_TEST_TERMINAL_UNLOCK");
+    let next = command(
+        &root,
+        &env,
+        &["upgrade", "job", "start", "demo", "--runtime", "new"],
+    );
+    assert_eq!(
+        wait_for_result(&root, &env, next["id"].as_str().unwrap())["state"],
+        "succeeded"
+    );
+}
+
 #[test]
 fn detached_upgrade_preserves_exclusion_and_each_requests_result() {
     let root = TestDir::new("upgrade-job-results");

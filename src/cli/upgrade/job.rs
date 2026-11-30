@@ -476,6 +476,7 @@ impl Cli {
                 record.job.state = State::Failed;
                 record.job.error = Some(format!("cannot start upgrade worker: {error}"));
                 advance(&mut record.job, "Worker startup failed");
+                drop(_admission);
                 save_job(&path, &record)?;
                 return Err(record.job.error.unwrap());
             }
@@ -541,6 +542,7 @@ impl Cli {
             record.job.error =
                 Some("requester exited before committing the job; no upgrade was started".into());
             advance(&mut record.job, "Request not admitted");
+            drop(_admission);
             save_job(&path, &record)?;
             return Ok(1);
         }
@@ -580,6 +582,9 @@ impl Cli {
             }
         }
         advance(&mut record.job, "Finished");
+        // Terminal status authorizes the next submission. Keep Running visible
+        // until admission is free; the worker claim still protects this final save.
+        drop(_admission);
         save_job(&path, &record)?;
         Ok(if record.job.state == State::Succeeded {
             0
