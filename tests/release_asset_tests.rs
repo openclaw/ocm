@@ -1383,7 +1383,7 @@ fn workflows_pin_actions_lock_dependencies_and_gate_the_msrv() {
     assert!(release.contains("cargo build --locked --release"));
     assert!(
         release.contains(
-            "Apple-Actions/import-codesign-certs@77ba2a2a8f5cfc8c405ebf3159f767c323e238f9"
+            "Apple-Actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c"
         )
     );
     assert!(release.contains("secrets.APPSTORE_CERTIFICATES_FILE_BASE64"));
