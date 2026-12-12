@@ -11,6 +11,7 @@ All notable changes to OCM are documented here.
 ### Changed
 
 - Refresh SHA-2, rustls, and Ctrl-C handling patch releases and the pinned Node.js setup action. Thanks @dependabot (#1031, #1032, #1033, #1034).
+- Refresh native Windows bindings to windows-sys 0.101.0 while retaining the existing Win32 feature selection and Rust 1.88 minimum. Thanks @dependabot (#1035).
 - Refresh JSON5 to 1.3.8, plist to 1.10.5, URL parsing to 2.5.9, and the pinned CodeQL and signing import actions while retaining Rust 1.88 support. Thanks @dependabot (#1026, #1027, #1028, #1029).
 - Stage daily CodeQL scans on main for the verified advanced-setup cutover, retaining normal PR and manual scans for Actions, JavaScript/TypeScript, Python, and Rust.
 
