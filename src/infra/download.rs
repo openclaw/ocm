@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::io;
 use std::io::Read;
 use std::path::Path;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use base64::Engine;
@@ -76,7 +76,13 @@ impl<Inner: Transport> Transport for ReadInactivityTransport<Inner> {
 }
 
 fn build_http_agent(phase_timeout: Duration) -> ureq::Agent {
+    let crypto_provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = ureq::Agent::config_builder()
+        .tls_config(
+            ureq::tls::TlsConfig::builder()
+                .unversioned_rustls_crypto_provider(crypto_provider)
+                .build(),
+        )
         .timeout_resolve(Some(phase_timeout))
         .timeout_connect(Some(phase_timeout))
         .timeout_send_request(Some(phase_timeout))

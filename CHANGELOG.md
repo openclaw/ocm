@@ -10,6 +10,8 @@ All notable changes to OCM are documented here.
 
 ### Changed
 
+- Update HTTP downloads to ureq 3.6 for connection-deadline fixes. Keep ring and the bundled certificate roots. Thanks @dependabot (#1041).
+
 - Wait seven days before Dependabot proposes routine Cargo or GitHub Actions updates.
 
 - Refresh SHA-2, rustls, and Ctrl-C handling patch releases and the pinned Node.js setup action. Thanks @dependabot (#1031, #1032, #1033, #1034).
