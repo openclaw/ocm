@@ -10,6 +10,10 @@ All notable changes to OCM are documented here.
 
 ### Changed
 
+- Refresh the private Node.js runtime to 24.24.0. If you use OCM’s private Node.js, run `ocm runtime install --channel stable` online to refresh the cache before working offline.
+
+- Update rustls to 0.23.49 and refresh locked dependencies compatible with Rust 1.88.
+
 - Update HTTP downloads to ureq 3.6 for connection-deadline fixes. Keep ring and the bundled certificate roots. Thanks @dependabot (#1041).
 
 - Wait seven days before Dependabot proposes routine Cargo or GitHub Actions updates.

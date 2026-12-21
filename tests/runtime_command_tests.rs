@@ -4810,7 +4810,7 @@ fn official_runtime_install_isolates_npm_lifecycle_from_caller_openclaw_state() 
         let mut env = ocm_env(&root);
         install_fake_node_and_npm(&root, &mut env, "22.22.3");
         let _managed_node_server =
-            managed_node.then(|| install_fake_managed_node_archive(&root, &mut env, "24.22.1"));
+            managed_node.then(|| install_fake_managed_node_archive(&root, &mut env, "24.24.0"));
         if managed_node {
             env.insert(
                 "OCM_INTERNAL_NPM_BIN".to_string(),
@@ -4897,7 +4897,7 @@ fn official_runtime_install_preserves_real_npm_configuration() {
         let mut env = ocm_env(&root);
         let home = PathBuf::from(&env["HOME"]);
         env.insert("USERPROFILE".to_string(), path_string(&home));
-        let managed_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+        let managed_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
         let observation = root.child("npm-observation.json");
         env.insert(
             "OCM_TEST_NPM_OBSERVATION".to_string(),
@@ -5113,7 +5113,7 @@ fn official_install_stays_quiet_when_managed_node_fallback_is_available() {
             "OCM_INTERNAL_OPENCLAW_RELEASES_URL".to_string(),
             packument_server.url(),
         );
-        let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+        let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
 
         let install = run_ocm(&cwd, &env, &[group, "install", "--channel", "stable"]);
         assert!(install.status.success(), "{group}: {}", stderr(&install));
@@ -6089,7 +6089,7 @@ fn official_runtime_install_reclaims_interrupted_node_preparation() {
     let mut env = ocm_env(&root);
     env.insert("PATH".into(), path_string(&empty_path));
     env.insert("OCM_INTERNAL_OPENCLAW_RELEASES_URL".into(), registry.url());
-    let node_server = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let node_server = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let mut interrupted_env = env.clone();
@@ -6230,7 +6230,7 @@ fn official_runtime_install_reclaims_interrupted_node_preparation() {
         "ordinary failed retry retained its own stage"
     );
 
-    let _successful_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let _successful_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
     let install = run_ocm(
         &cwd,
         &env,
@@ -6340,7 +6340,7 @@ fn check_managed_node_install(previous_toolchain: bool) {
     );
     let mut env = ocm_env(&root);
     install_fake_node_and_npm(&root, &mut env, "22.22.3");
-    let managed_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let managed_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
     if previous_toolchain {
         let archive = root.child("previous-node.tar.gz");
         fs::write(&archive, support::fake_managed_node_archive("24.15.0")).unwrap();
@@ -6397,11 +6397,11 @@ fn check_managed_node_install(previous_toolchain: bool) {
                 path.file_name()
                     .unwrap()
                     .to_string_lossy()
-                    .starts_with("node-v24.22.1-")
+                    .starts_with("node-v24.24.0-")
             })
             .unwrap();
         fs::remove_dir_all(selected_cache).unwrap();
-        let refreshed = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+        let refreshed = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
         let reused = run_ocm(
             &cwd,
             &env,
@@ -6433,11 +6433,12 @@ fn check_managed_node_install(previous_toolchain: bool) {
 fn official_package_engine_controls_install_launch_and_cache_reuse() {
     const CURRENT_ENGINE: &str = ">=24.16.0 <25 || >=26.1.0";
     for (host_version, cached_version, cached_name, download, succeeds, engine) in [
-        ("22.22.3", "24.22.1", "24.22.1", false, true, CURRENT_ENGINE),
+        ("22.22.3", "24.24.0", "24.24.0", false, true, CURRENT_ENGINE),
+        ("22.22.3", "24.22.1", "24.22.1", true, true, CURRENT_ENGINE),
         ("24.21.0", "24.15.0", "24.15.0", false, true, CURRENT_ENGINE),
         ("22.22.3", "24.15.0", "24.15.0", true, true, CURRENT_ENGINE),
-        ("22.22.3", "22.22.3", "24.22.1", true, true, CURRENT_ENGINE),
-        ("22.22.3", "24.21.0", "24.22.1", true, true, CURRENT_ENGINE),
+        ("22.22.3", "22.22.3", "24.24.0", true, true, CURRENT_ENGINE),
+        ("22.22.3", "24.21.0", "24.24.0", true, true, CURRENT_ENGINE),
         (
             "22.22.3",
             "24.15.0",
@@ -6446,14 +6447,14 @@ fn official_package_engine_controls_install_launch_and_cache_reuse() {
             false,
             CURRENT_ENGINE,
         ),
-        ("22.22.3", "24.22.1", "24.22.1", true, false, ">=26.1.0"),
+        ("22.22.3", "24.24.0", "24.24.0", true, false, ">=26.1.0"),
     ] {
         let root = TestDir::new("package-engine-selection");
         let cwd = root.child("workspace");
         fs::create_dir_all(&cwd).unwrap();
         let mut env = ocm_env(&root);
         install_fake_node_and_npm(&root, &mut env, host_version);
-        let managed = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+        let managed = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
         let cache = root.child("ocm-home/toolchains/node");
         let archive = root.child("cached-node.tar.gz");
         fs::write(&archive, support::fake_managed_node_archive(cached_version)).unwrap();
@@ -6528,7 +6529,7 @@ fn official_package_engine_controls_install_launch_and_cache_reuse() {
             assert_eq!(fs::read(registration).unwrap(), before);
             if engine != CURRENT_ENGINE {
                 assert!(
-                    stderr(&install).contains("private Node.js 24.22.1 is incompatible"),
+                    stderr(&install).contains("private Node.js 24.24.0 is incompatible"),
                     "{}",
                     stderr(&install)
                 );
@@ -6538,7 +6539,7 @@ fn official_package_engine_controls_install_launch_and_cache_reuse() {
                         .unwrap()
                         .file_name()
                         .to_string_lossy()
-                        .starts_with("node-v24.22.1")
+                        .starts_with("node-v24.24.0")
                 }));
             }
             continue;
@@ -6591,7 +6592,7 @@ fn official_runtime_install_rejects_untrusted_managed_node_archive() {
         TestHttpServer::serve_bytes("/openclaw", "application/json", packument.as_bytes());
     let mut env = ocm_env(&root);
     install_fake_node_and_npm(&root, &mut env, "20.11.0");
-    let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
     env.insert(
         "OCM_INTERNAL_MANAGED_NODE_ARCHIVE_SHA256".to_string(),
         "0".repeat(64),
@@ -6639,7 +6640,7 @@ fn official_runtime_install_uses_managed_node_when_host_node_is_unsupported() {
         TestHttpServer::serve_bytes("/openclaw", "application/json", packument.as_bytes());
     let mut env = ocm_env(&root);
     install_fake_node_and_npm(&root, &mut env, "23.11.0");
-    let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let _managed_node = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
     env.insert(
         "OCM_INTERNAL_OPENCLAW_RELEASES_URL".to_string(),
         packument_server.url(),
