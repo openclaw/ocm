@@ -457,7 +457,7 @@ fn env_status_keeps_official_runtime_healthy_when_managed_fallback_is_available(
             .to_string_lossy()
             .to_string(),
     );
-    let managed_node_server = install_fake_managed_node_archive(&root, &mut status_env, "24.22.1");
+    let managed_node_server = install_fake_managed_node_archive(&root, &mut status_env, "24.24.0");
 
     let status = run_ocm(&cwd, &status_env, &["env", "status", "demo", "--json"]);
     assert!(status.status.success(), "{}", stderr(&status));
@@ -524,7 +524,7 @@ fn env_and_service_status_do_not_wait_for_private_node_installation() {
         "OCM_INTERNAL_NPM_BIN".to_string(),
         root.child("missing-npm").to_string_lossy().to_string(),
     );
-    let managed_node_server = install_fake_managed_node_archive(&root, &mut env, "24.22.1");
+    let managed_node_server = install_fake_managed_node_archive(&root, &mut env, "24.24.0");
 
     // Without a host Node.js, the release flow installs the private toolchain.
     let install = run_ocm(&cwd, &env, &["runtime", "install", "--channel", "stable"]);
@@ -543,7 +543,7 @@ fn env_and_service_status_do_not_wait_for_private_node_installation() {
         .map(|entry| entry.unwrap().path())
         .find(|path| {
             let name = path.file_name().unwrap().to_string_lossy();
-            name.starts_with(".node-v24.22.1-") && name.ends_with(".lock")
+            name.starts_with(".node-v24.24.0-") && name.ends_with(".lock")
         })
         .expect("private Node install lock");
     let lock = fs::OpenOptions::new()

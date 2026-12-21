@@ -101,7 +101,7 @@ Windows invokes installed OpenClaw package entrypoints through the selected Node
 Native Windows package junctions remain usable while an installation is prepared
 and are relocated when its runtime is published. Runtime backups preserve those
 links and validate their saved package bytes independently of the current install.
-On supported platforms, OCM can manage a private Node.js 24.22.1 copy when the host tools are missing or incompatible.
+On supported platforms, OCM can manage a private Node.js 24.24.0 copy when the host tools are missing or incompatible.
 OCM reuses only the selected private Node.js version after checking the executable. Older private caches must be refreshed with `ocm start` or `ocm runtime install --channel stable` before offline launches.
 Packages without `engines.node` retain the legacy baseline of Node.js `22.22.3+`, `24.15.0+`, or `25.9.0+`.
 `ocm doctor host` reports baseline tool availability and private-toolchain support, not compatibility with a particular release; package compatibility is checked when installing or running it.
