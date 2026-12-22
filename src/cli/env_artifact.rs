@@ -15,6 +15,9 @@ impl Cli {
         };
         Self::assert_no_extra_args(&args[1..])?;
         let path = path.ok_or_else(|| "--path is required".to_string())?;
+        if path.trim().is_empty() {
+            return Err("--path requires a nonempty relative path".to_string());
+        }
         let max_bytes = max_bytes.ok_or_else(|| "--max-bytes is required".to_string())?;
         if max_bytes.is_empty() || !max_bytes.bytes().all(|byte| byte.is_ascii_digit()) {
             return Err("--max-bytes must be a nonnegative decimal integer".to_string());

@@ -8,6 +8,7 @@ impl Cli {
         let (args, command) = Self::consume_option(args, "--command")?;
         let command = Self::require_option_value(command, "--command")?;
         let (args, cwd) = Self::consume_option(args, "--cwd")?;
+        let cwd = Self::require_option_value(cwd, "--cwd")?;
         let (args, description) = Self::consume_option(args, "--description")?;
         let Some(name) = args.first() else {
             return Err("launcher name is required".to_string());

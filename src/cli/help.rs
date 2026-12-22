@@ -22,7 +22,11 @@ impl Cli {
             ["setup"] => Ok(render::help::setup_help(&cmd)),
             ["dev"] => Ok(render::help::dev_help(&cmd)),
             ["start"] => Ok(render::help::start_help(&cmd)),
-            ["upgrade"] => Ok(render::help::upgrade_help(&cmd)),
+            ["upgrade"]
+            | ["upgrade", "history" | "batch" | "simulate" | "job"]
+            | ["upgrade", "job", "start" | "status" | "capabilities"] => {
+                Ok(render::help::upgrade_help(&cmd))
+            }
             ["upgrade", "rollback"] => Ok(render::help::upgrade_rollback_help(&cmd)),
             ["doctor"] => Ok(render::help::doctor_help(&cmd)),
             ["logs"] => Ok(render::help::logs_help(&cmd)),
@@ -170,10 +174,13 @@ impl Cli {
             [group, action, flag] if group == "doctor" && Self::is_help_flag(flag) => {
                 Some(vec!["doctor", action.as_str()])
             }
-            [group, action, flag]
-                if group == "upgrade" && action == "rollback" && Self::is_help_flag(flag) =>
+            [group, action, flag] if group == "upgrade" && Self::is_help_flag(flag) => {
+                Some(vec!["upgrade", action.as_str()])
+            }
+            [group, job, action, flag]
+                if group == "upgrade" && job == "job" && Self::is_help_flag(flag) =>
             {
-                Some(vec!["upgrade", "rollback"])
+                Some(vec!["upgrade", "job", action.as_str()])
             }
             [group, subcommand] if group == "env" && subcommand == "snapshot" => {
                 Some(vec!["env", "snapshot"])

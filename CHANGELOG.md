@@ -28,6 +28,8 @@ All notable changes to OCM are documented here.
 
 ### Fixed
 
+- Reject blank launcher working directories, artifact paths and service recovery claims. Show help for nested upgrade commands without opening the store.
+
 - Release completed upgrade jobs before reporting their terminal result, so immediately starting the next job does not fail as still active.
 - Create new managed environment and state directories privately on Unix, so a group-writable shell umask cannot prevent OpenClaw Gateway startup. Existing directory permissions are preserved.
 - Honor an OpenClaw package's advertised upgrade preflight when a registered target runtime points to its entrypoint through a symlink. Blocked candidates are rejected before source shutdown; ready candidates and packages without the capability retain their existing upgrade behavior.

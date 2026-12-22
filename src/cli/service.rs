@@ -135,6 +135,12 @@ impl Cli {
         let (args, json_flag, _) = self.consume_human_output_flags(args, "service recover")?;
         let (args, acknowledge) = Self::consume_flag(args, "--acknowledge-stopped-processes");
         let (args, token) = Self::consume_option(args, "--if-claim")?;
+        if token
+            .as_deref()
+            .is_some_and(|value| value.trim().is_empty())
+        {
+            return Err("--if-claim requires a value".into());
+        }
         if acknowledge != token.is_some() {
             return Err(
                 "service recover requires --acknowledge-stopped-processes and --if-claim together"

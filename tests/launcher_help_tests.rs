@@ -180,6 +180,36 @@ fn upgrade_help_is_available_from_help_and_flag() {
 }
 
 #[test]
+fn upgrade_subcommand_help_does_not_open_the_store() {
+    let root = TestDir::new("upgrade-help");
+    let mut env = ocm_env(&root);
+    let store = root.child("unused");
+    env.insert("OCM_HOME".into(), store.to_str().unwrap().into());
+    for command in [
+        "batch",
+        "history",
+        "simulate",
+        "rollback",
+        "job",
+        "job start",
+        "job status",
+        "job capabilities",
+    ] {
+        let mut args = vec!["upgrade"];
+        args.extend(command.split_whitespace());
+        let mut topic = vec!["help"];
+        topic.extend_from_slice(&args);
+        args.push("--help");
+        let help = run_ocm(root.path(), &env, &args);
+        assert!(help.status.success(), "{args:?}: {}", stderr(&help));
+        assert!(help.stderr.is_empty());
+        assert!(stdout(&help).contains(&format!("upgrade {command}")));
+        assert_eq!(help.stdout, run_ocm(root.path(), &env, &topic).stdout);
+        assert!(!store.exists());
+    }
+}
+
+#[test]
 fn upgrade_rollback_help_is_available_from_help_and_flag() {
     let output = assert_help_parity(
         "help-upgrade-rollback",
