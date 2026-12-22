@@ -9,6 +9,41 @@ use crate::support::{
 };
 
 #[test]
+fn blank_launcher_and_recovery_options_are_rejected_before_use() {
+    let root = TestDir::new("blank-launcher-recovery");
+    let env = ocm_env(&root);
+    for (command, option) in [
+        (
+            &["launcher", "add", "demo", "--command", "echo"][..],
+            "--cwd",
+        ),
+        (
+            &[
+                "service",
+                "recover",
+                "demo",
+                "--acknowledge-stopped-processes",
+            ][..],
+            "--if-claim",
+        ),
+    ] {
+        for suffix in [vec![option], vec![option, ""], vec![option, " \t "]] {
+            let mut args = command.to_vec();
+            args.extend(suffix);
+            let result = run_ocm(root.path(), &env, &args);
+            assert!(!result.status.success(), "{args:?}");
+            assert!(stderr(&result).contains(&format!("{option} requires a value")));
+        }
+    }
+    let add = run_ocm(
+        root.path(),
+        &env,
+        &["launcher", "add", "demo", "--command", "echo"],
+    );
+    assert!(add.status.success(), "{}", stderr(&add));
+}
+
+#[test]
 fn env_create_rejects_invalid_names() {
     let root = TestDir::new("cli-invalid-env-name");
     let cwd = root.child("workspace");

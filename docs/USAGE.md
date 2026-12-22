@@ -2344,6 +2344,10 @@ the command and shows the `--` form.
 
 ## Command map
 
+Append `--help` to any command to see usage without opening the store. For example, `ocm upgrade job status --help` shows the upgrade options.
+
+Omit `launcher add --cwd` to leave the working directory unset. When supplied, `--cwd`, `env artifact export --path` and `service recover --if-claim` require nonblank values.
+
 ### Top-level commands
 
 - `ocm setup`

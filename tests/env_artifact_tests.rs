@@ -191,6 +191,7 @@ fn artifact_export_rejects_oversize_and_invalid_paths_without_output() {
         ("nested/../report.json", "4", "relative path"),
         (absolute, "4", "relative path"),
         ("", "4", "relative path"),
+        (" \t ", "4", "relative path"),
         (".", "4", "relative path"),
         ("missing", "4", "open artifact"),
     ] {
